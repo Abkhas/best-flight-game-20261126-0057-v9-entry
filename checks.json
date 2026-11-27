@@ -1,0 +1,151 @@
+{
+  "generated": "2026-11-27T08:04:36.598Z",
+  "record": {
+    "score": 2882,
+    "drops": 2,
+    "waterDroppedGal": 6000,
+    "evacueesSaved": 8,
+    "acresSaved": 461.4790879999971,
+    "structuresSaved": 1,
+    "fuelPct": 43.527042268668225,
+    "timeS": 294.58200000001324,
+    "loadoutId": "water",
+    "containedPct": 33,
+    "scoopFails": 0,
+    "fires": [
+      {
+        "id": "ridge",
+        "name": "RIDGE LINE",
+        "intensity": 100
+      },
+      {
+        "id": "town-edge",
+        "name": "TOWN EDGE",
+        "intensity": 0
+      },
+      {
+        "id": "hospital-flank",
+        "name": "HOSPITAL FLANK",
+        "intensity": 100
+      }
+    ],
+    "structures": [
+      {
+        "id": "town",
+        "name": "Emberline Town",
+        "saved": true,
+        "lost": false
+      },
+      {
+        "id": "hospital",
+        "name": "Valley General Hospital",
+        "saved": false,
+        "lost": false
+      },
+      {
+        "id": "lookout",
+        "name": "Ridge Lookout Tower",
+        "saved": false,
+        "lost": false
+      }
+    ],
+    "lastDrop": {
+      "fireId": "town-edge",
+      "fireName": "TOWN EDGE",
+      "before": 55,
+      "after": 0
+    },
+    "events": [
+      {
+        "t": 6.066400000000002,
+        "text": "Airborne",
+        "kind": "fly"
+      },
+      {
+        "t": 68.99320000000002,
+        "text": "Drop on TOWN EDGE: 96% → 41%",
+        "kind": "drop"
+      },
+      {
+        "t": 95.0587999999995,
+        "text": "WIND SHIFT — now 295° at 26 kt. The Ridge Line just jumped the break.",
+        "kind": "wind"
+      },
+      {
+        "t": 155.45640000000017,
+        "text": "TOWN EDGE contained — 230 acres saved",
+        "kind": "drop"
+      },
+      {
+        "t": 229.51880000000463,
+        "text": "Down at PINE HOLLOW strip",
+        "kind": "land"
+      },
+      {
+        "t": 241.05160000000518,
+        "text": "PINE HOLLOW evacuated (8)",
+        "kind": "evac"
+      },
+      {
+        "t": 249.3180000000057,
+        "text": "Airborne",
+        "kind": "fly"
+      },
+      {
+        "t": 292.91560000001306,
+        "text": "Down at Tanker Base 7",
+        "kind": "land"
+      }
+    ]
+  },
+  "checks": {
+    "game loads": {
+      "pass": true,
+      "detail": ""
+    },
+    "flown drop >= 1": {
+      "pass": true,
+      "detail": "2 drops"
+    },
+    "flown evac >= 1": {
+      "pass": true,
+      "detail": "8 evacuees"
+    },
+    "flown score > 0": {
+      "pass": true,
+      "detail": "score 2882"
+    },
+    "flown fuel left > 0": {
+      "pass": true,
+      "detail": "44%"
+    },
+    "flown time > 60s": {
+      "pass": true,
+      "detail": "295s"
+    },
+    "flown acres > 0": {
+      "pass": true,
+      "detail": "461 acres"
+    },
+    "shot 01-cover.jpg <= 256 KiB": {
+      "pass": true,
+      "detail": "120678 bytes"
+    },
+    "shot 02-scoop.jpg <= 256 KiB": {
+      "pass": true,
+      "detail": "123552 bytes"
+    },
+    "shot 03-debrief.jpg <= 256 KiB": {
+      "pass": true,
+      "detail": "86726 bytes"
+    },
+    "shot 04-title.jpg <= 256 KiB": {
+      "pass": true,
+      "detail": "72796 bytes"
+    },
+    "contact-sheet <= 256 KiB": {
+      "pass": true,
+      "detail": "160448 bytes"
+    }
+  }
+}

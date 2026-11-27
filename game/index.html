@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>EMBERLINE — Wildfire Tanker + Evacuation | Make the best flight game</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #14100c; overflow: hidden; font-family: 'Segoe UI', Arial, sans-serif; }
+  #stage { position: relative; width: 1280px; height: 720px; margin: 0 auto; }
+  #game-canvas { display: block; width: 1280px; height: 720px; }
+  .panel { position: absolute; background: rgba(12, 16, 22, 0.82); border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 6px; color: #eef2f8; padding: 8px 10px; font-size: 13px; line-height: 1.35; }
+  .panel b { color: #ffd76e; }
+  .panel h3 { font-size: 12px; letter-spacing: 1px; color: #8fd0ff; margin-bottom: 4px; }
+  #hud { display: none; }
+  /* top-left mission card */
+  #hud-mission { top: 10px; left: 10px; width: 340px; }
+  #hud-sortie { font-size: 15px; font-weight: 800; color: #fff; }
+  #hud-objective { color: #7dff9a; font-weight: 700; }
+  #hud-stage-bar-wrap { height: 6px; background: #333; border-radius: 3px; margin: 5px 0 2px; }
+  #hud-stage-bar { height: 6px; background: #7dff9a; border-radius: 3px; width: 14%; }
+  /* top-centre compass */
+  #hud-compass-wrap { top: 10px; left: 50%; transform: translateX(-50%); width: 420px; text-align: center; padding: 5px 8px; }
+  #hud-compass { display: flex; justify-content: space-between; font-weight: 700; color: #cfe3ff; }
+  #hud-compass .tick.centre { color: #ffd76e; font-size: 15px; }
+  #hud-hdg { font-size: 16px; font-weight: 800; color: #fff; }
+  /* top-right score */
+  #hud-score-box { top: 10px; right: 10px; width: 300px; text-align: right; }
+  #hud-score { font-size: 26px; font-weight: 800; color: #ffd76e; }
+  /* left speed tape */
+  #hud-speed-tape { top: 200px; left: 10px; width: 92px; text-align: center; }
+  #hud-speed { font-size: 30px; font-weight: 800; color: #fff; }
+  /* right altitude tape */
+  #hud-alt-tape { top: 200px; right: 10px; width: 92px; text-align: center; }
+  #hud-alt { font-size: 30px; font-weight: 800; color: #fff; }
+  /* bottom-left minimap */
+  #hud-map-box { left: 10px; bottom: 10px; width: 230px; }
+  #hud-minimap { display: block; background: #22331d; border-radius: 4px; }
+  #hud-structures-list { margin-top: 5px; font-size: 12px; }
+  .struct { display: flex; justify-content: space-between; }
+  .struct.ok b { color: #7dff9a; } .struct.bad b { color: #ff5a4e; } .struct.urgent b { color: #ff9a4e; }
+  /* bottom-centre: attitude + radio + moment */
+  #hud-ai { left: 50%; bottom: 10px; transform: translateX(-50%); width: 150px; text-align: center; }
+  #hud-ai-disc { width: 74px; height: 74px; margin: 0 auto; border-radius: 50%; overflow: hidden; border: 2px solid #cfe3ff; position: relative; background: #28405e; }
+  #hud-ai-horizon { position: absolute; left: -30px; right: -30px; top: 50%; height: 60px; margin-top: -30px;
+    background: linear-gradient(#7a9cc4 0 50%, #5a4632 50% 100%); }
+  #hud-moment { position: absolute; left: 50%; bottom: 168px; transform: translateX(-50%); width: 1160px; text-align: center;
+    font-size: 19px; font-weight: 800; color: #fff; background: rgba(178, 34, 20, 0.88); border: 2px solid #ffd76e;
+    border-radius: 6px; padding: 8px 12px; display: none; }
+  #hud-radio { position: absolute; left: 50%; bottom: 122px; transform: translateX(-50%); width: 760px; text-align: center;
+    font-size: 14px; font-style: italic; color: #ffe9b8; background: rgba(12, 16, 22, 0.75); border-radius: 5px;
+    padding: 5px 10px; display: none; }
+  /* bottom-right gauges */
+  #hud-gauges { right: 10px; bottom: 10px; width: 300px; }
+  .gauge { margin-bottom: 6px; }
+  .gauge .g-label { display: flex; justify-content: space-between; font-weight: 700; }
+  .gauge .g-bar { height: 9px; background: #333; border-radius: 4px; margin-top: 2px; }
+  .gauge .g-bar > div { height: 9px; border-radius: 4px; }
+  #hud-water-bar { background: #3f9be0; width: 100%; }
+  #hud-fuel-bar { background: #7dff9a; width: 100%; }
+  #hud-pax-bar { background: #ffd76e; width: 0%; }
+  #hud-fires-list { font-size: 12px; margin-top: 4px; }
+  .fire { display: flex; justify-content: space-between; }
+  .fire.ok b { color: #7dff9a; } .fire.urgent b { color: #ff9a4e; }
+  #hud-scoop, #hud-cooldown { font-weight: 700; color: #cfe3ff; }
+  /* screens */
+  .screen { position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+    background: linear-gradient(160deg, rgba(46, 20, 10, 0.94), rgba(20, 12, 30, 0.96)); color: #f2ede2; z-index: 5; }
+  .screen-card { width: 980px; max-height: 680px; overflow: auto; padding: 26px 32px; }
+  .screen h1 { font-size: 64px; letter-spacing: 6px; color: #ffb13d; text-shadow: 0 3px 0 #7a1a1a; }
+  .screen h2 { font-size: 15px; letter-spacing: 3px; color: #8fd0ff; margin: 4px 0 14px; }
+  .screen p { font-size: 15px; line-height: 1.5; margin-bottom: 10px; }
+  .screen .cols { display: flex; gap: 22px; }
+  .screen .col { flex: 1; }
+  .brief-row { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.12); }
+  .brief-row i { color: #c9b18a; font-style: normal; }
+  .loadout { display: block; width: 100%; text-align: left; background: #2a2118; color: #f2ede2; border: 2px solid #6b5a3e;
+    border-radius: 6px; padding: 9px 12px; margin-bottom: 8px; cursor: pointer; font-size: 14px; }
+  .loadout b { color: #ffd76e; font-size: 16px; display: block; }
+  .loadout span { display: block; } .loadout i { color: #c9b18a; font-style: normal; font-size: 12px; }
+  .loadout.picked { border-color: #ffd76e; background: #4a3416; }
+  .btn { display: inline-block; background: #c1272d; color: #fff; border: none; border-radius: 6px;
+    font-size: 17px; font-weight: 800; padding: 11px 26px; cursor: pointer; margin-top: 12px; letter-spacing: 1px; }
+  .btn.secondary { background: #3a4a5e; }
+  #title-record { font-size: 15px; background: rgba(0,0,0,0.4); border: 1px solid #6b5a3e; border-radius: 6px; padding: 10px 12px; margin: 12px 0; }
+  .keys { font-size: 13px; color: #c9b18a; line-height: 1.7; }
+  #brief-map { display: block; background: #1d2a18; border: 1px solid rgba(255,255,255,0.25); border-radius: 6px; }
+  .deb-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 26px; margin: 12px 0; }
+  .deb-stat { background: rgba(0,0,0,0.4); border: 1px solid #6b5a3e; border-radius: 6px; padding: 10px 12px; }
+  .deb-stat span { font-size: 12px; letter-spacing: 1px; color: #8fd0ff; }
+  .deb-stat b { display: block; font-size: 28px; color: #ffd76e; }
+  #deb-verdict { font-size: 19px; font-weight: 800; color: #7dff9a; margin: 6px 0 10px; }
+  .deb-event { font-size: 13px; padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,0.1); }
+  .deb-event span { color: #8fd0ff; margin-right: 10px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="game-canvas"></canvas>
+
+  <div id="hud">
+    <div class="panel" id="hud-mission">
+      <div id="hud-sortie">SORTIE 3 · EMBERLINE VALLEY · WATER LOADOUT</div>
+      <div id="hud-objective">OBJECTIVE: SCOOP BLUEBIRD LAKE</div>
+      <div id="hud-stage-bar-wrap"><div id="hud-stage-bar"></div></div>
+      <div id="hud-stage">STAGE 1/7 — TAKEOFF</div>
+    </div>
+    <div class="panel" id="hud-compass-wrap">
+      <div id="hud-compass"></div>
+      <div>HDG <span id="hud-hdg">090°</span> &nbsp;·&nbsp; <span id="hud-wind">WIND 240° / 18 KT</span></div>
+    </div>
+    <div class="panel" id="hud-score-box">
+      <div>SCORE</div><div id="hud-score">0</div>
+      <div><span id="hud-clock">T+00:00</span> &nbsp;·&nbsp; FIRE CONTAINED <b id="hud-contained">0%</b></div>
+    </div>
+    <div class="panel" id="hud-speed-tape"><div>KT</div><div id="hud-speed">0</div><div>THROTTLE W/S</div></div>
+    <div class="panel" id="hud-alt-tape"><div>FT AGL</div><div id="hud-alt">0</div><div>BANK ← →</div></div>
+    <div class="panel" id="hud-map-box">
+      <h3>EMBERLINE VALLEY — FIRE MAP</h3>
+      <canvas id="hud-minimap" width="208" height="130"></canvas>
+      <div id="hud-structures-list"></div>
+    </div>
+    <div class="panel" id="hud-ai">
+      <div id="hud-ai-disc"><div id="hud-ai-horizon"></div></div>
+      <div id="hud-ai-bank">BANK L 0°</div>
+    </div>
+    <div id="hud-moment"></div>
+    <div id="hud-radio"></div>
+    <div class="panel" id="hud-gauges">
+      <div class="gauge"><div class="g-label"><span>WATER</span><span id="hud-water">3,000 / 3,000 GAL</span></div>
+        <div class="g-bar"><div id="hud-water-bar"></div></div></div>
+      <div class="gauge"><div class="g-label"><span>FUEL</span><span id="hud-fuel">100%</span></div>
+        <div class="g-bar"><div id="hud-fuel-bar"></div></div></div>
+      <div class="gauge"><div class="g-label"><span>EVACUEES ABOARD</span><span id="hud-pax">0 / 12</span></div>
+        <div class="g-bar"><div id="hud-pax-bar"></div></div></div>
+      <div>DROPS <b id="hud-drops">0</b> · ACRES SAVED <b id="hud-acres">0</b> · EVACUATED <b id="hud-evac">0</b> · STRUCTURES <b id="hud-structures">0 / 3</b></div>
+      <div id="hud-cooldown">DROP READY — SPACE</div>
+      <div id="hud-scoop">SCOOP READY</div>
+      <div id="hud-fires-list"></div>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-title"><div class="screen-card">
+    <h1>EMBERLINE</h1>
+    <h2>WILDFIRE TANKER + EVACUATION — EMBERLINE VALLEY, GOLDEN HOUR</h2>
+    <p>One aircraft, two jobs. Drop water and retardant on three fire lines — <b>and</b> pull people
+    out of the zones the fire is about to cut off. Every sortie forces the choice: drop, evacuate,
+    or split the load. Water weighs against passengers. Fuel weighs against both. The wind will
+    shift mid-sortie and jump the line you were about to drop on.</p>
+    <div id="title-record">NO SORTIE FLOWN YET — FLY SORTIE 3 TO SET THE RECORD</div>
+    <div class="cols"><div class="col">
+      <h3 style="color:#8fd0ff">FLY IT</h3>
+      <div class="keys">W / S — throttle &nbsp;·&nbsp; ← → — bank &nbsp;·&nbsp; ↑ ↓ — pitch<br>
+      SPACE — drop the tank &nbsp;·&nbsp; B — brake &nbsp;·&nbsp; P — pause<br>
+      1 / 2 / 3 — loadout (Water / Retardant / Mixed) at briefing</div>
+    </div><div class="col">
+      <h3 style="color:#8fd0ff">THE CAMPAIGN</h3>
+      <div class="keys">3 fire lines · 2 evac zones · 3 structures on countdown<br>
+      Scoop low + slow over Bluebird Lake (60 ft, 80–140 kt)<br>
+      BINGO fuel 25% — divert or press on with the load aboard</div>
+    </div></div>
+    <button class="btn" id="btn-fly">BRIEFING →</button>
+  </div></div>
+
+  <div class="screen" id="screen-briefing"><div class="screen-card">
+    <h1 style="font-size:40px">SORTIE 3 — BRIEFING</h1>
+    <h2>EMBERLINE VALLEY · THREE LINES RUNNING · WIND WILL SHIFT</h2>
+    <div class="cols"><div class="col">
+      <canvas id="brief-map" width="440" height="300"></canvas>
+      <p id="brief-wind" style="margin-top:8px"></p>
+    </div><div class="col">
+      <h3 style="color:#8fd0ff">FIRE LINES</h3><div id="brief-fires"></div>
+      <h3 style="color:#8fd0ff;margin-top:10px">EVACUATION ZONES</h3><div id="brief-evac"></div>
+      <h3 style="color:#8fd0ff;margin-top:10px">LOADOUT — PICK ONE</h3><div id="brief-loadouts"></div>
+    </div></div>
+    <button class="btn" id="btn-brief-go">TAKE OFF — TANKER BASE 7 →</button>
+  </div></div>
+
+  <div class="screen" id="screen-debrief"><div class="screen-card">
+    <h1 style="font-size:40px">SORTIE DEBRIEF</h1>
+    <div id="deb-verdict">VALLEY HELD</div>
+    <div class="deb-grid">
+      <div class="deb-stat"><span>FINAL SCORE</span><b id="deb-score">0</b></div>
+      <div class="deb-stat"><span>ACRES SAVED</span><b id="deb-acres">0</b></div>
+      <div class="deb-stat"><span>STRUCTURES SAVED</span><b id="deb-structures">0 / 3 SAVED</b></div>
+      <div class="deb-stat"><span>EVACUEES SAVED</span><b id="deb-evac">0 EVACUEES</b></div>
+      <div class="deb-stat"><span>WATER DROPPED</span><b id="deb-water">0 GAL</b></div>
+      <div class="deb-stat"><span>DROPS FLOWN</span><b id="deb-drops">0 DROPS</b></div>
+      <div class="deb-stat"><span>FIRE CONTAINED</span><b id="deb-contained">0%</b></div>
+      <div class="deb-stat"><span>FUEL LEFT · TIME</span><b><span id="deb-fuel">0%</span> · <span id="deb-time">00:00</span></b></div>
+    </div>
+    <div id="deb-loadout" style="color:#ffd76e;font-weight:700"></div>
+    <h3 style="color:#8fd0ff;margin:10px 0 4px">SORTIE LOG</h3>
+    <div id="deb-events"></div>
+    <button class="btn" id="btn-debrief-again">FLY SORTIE 4 →</button>
+    <button class="btn secondary" id="btn-debrief-title">TITLE</button>
+  </div></div>
+
+  <div class="screen" id="screen-crashed"><div class="screen-card">
+    <h1 style="font-size:40px">SORTIE LOST</h1>
+    <p id="crash-text">SORTIE LOST</p>
+    <p>The valley still burns. Brief again and fly it back.</p>
+    <button class="btn" id="btn-crash-retry">BRIEF AGAIN →</button>
+  </div></div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
